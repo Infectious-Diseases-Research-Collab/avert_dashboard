@@ -173,7 +173,45 @@
     "coverageSub": "{n} sur {total} inclus ont un résultat de goutte épaisse",
     "ppvSub": "TDR+ confirmés par la microscopie",
     "npvSub": "TDR− confirmés par la microscopie",
-    "total": "Total"
+    "total": "Total",
+    "diagnosticLabel": "Diagnostic au centre de santé",
+    "diagnosticMode": {
+      "overall": "Global",
+      "rdt": "TDR",
+      "microscopy": "Microscopie"
+    },
+    "diagnosticBy": {
+      "rdt": "TDR",
+      "microscopy": "microscopie au centre de santé"
+    },
+    "diagnosticCount": "{n} des {total} enfants de la comparaison ont été diagnostiqués par {test}",
+    "testPos": {
+      "overall": "Test clinique+",
+      "rdt": "TDR+",
+      "microscopy": "Microscopie clinique+"
+    },
+    "testNeg": {
+      "overall": "Test clinique−",
+      "rdt": "TDR−",
+      "microscopy": "Microscopie clinique−"
+    },
+    "ppvSubTest": "{test} confirmés par la microscopie",
+    "npvSubTest": "{test} confirmés par la microscopie",
+    "crosstab": {
+      "overall": "Test clinique vs microscopie du laboratoire",
+      "rdt": "TDR vs microscopie du laboratoire",
+      "microscopy": "Microscopie clinique vs microscopie du laboratoire"
+    },
+    "pvTitle": {
+      "overall": "Valeurs prédictives positive et négative du test clinique dans le temps",
+      "rdt": "Valeurs prédictives positive et négative du TDR dans le temps",
+      "microscopy": "Valeurs prédictives positive et négative de la microscopie clinique dans le temps"
+    },
+    "densityTitle": {
+      "overall": "Densité parasitaire selon le résultat du test clinique",
+      "rdt": "Densité parasitaire selon le statut TDR",
+      "microscopy": "Densité parasitaire selon le résultat de la microscopie clinique"
+    }
   },
   "verification": {
     "title": "Visites de vérification de la couverture vaccinale",

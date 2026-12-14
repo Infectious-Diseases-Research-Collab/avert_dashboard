@@ -173,7 +173,45 @@
     "coverageSub": "{n} of {total} enrolled have a smear result",
     "ppvSub": "RDT+ confirmed by microscopy",
     "npvSub": "RDT− confirmed by microscopy",
-    "total": "Total"
+    "total": "Total",
+    "diagnosticLabel": "Clinic diagnostic",
+    "diagnosticMode": {
+      "overall": "Overall",
+      "rdt": "RDT",
+      "microscopy": "Microscopy"
+    },
+    "diagnosticBy": {
+      "rdt": "RDT",
+      "microscopy": "clinic microscopy"
+    },
+    "diagnosticCount": "{n} of {total} children in the comparison were diagnosed by {test}",
+    "testPos": {
+      "overall": "Clinic test+",
+      "rdt": "RDT+",
+      "microscopy": "Clinic microscopy+"
+    },
+    "testNeg": {
+      "overall": "Clinic test−",
+      "rdt": "RDT−",
+      "microscopy": "Clinic microscopy−"
+    },
+    "ppvSubTest": "{test} confirmed by microscopy",
+    "npvSubTest": "{test} confirmed by microscopy",
+    "crosstab": {
+      "overall": "Clinic test vs lab microscopy",
+      "rdt": "RDT vs lab microscopy",
+      "microscopy": "Clinic microscopy vs lab microscopy"
+    },
+    "pvTitle": {
+      "overall": "Clinic test positive and negative predictive value over time",
+      "rdt": "RDT positive and negative predictive value over time",
+      "microscopy": "Clinic microscopy positive and negative predictive value over time"
+    },
+    "densityTitle": {
+      "overall": "Parasite density by clinic test result",
+      "rdt": "Parasite density by RDT status",
+      "microscopy": "Parasite density by clinic microscopy result"
+    }
   },
   "verification": {
     "title": "Vaccine-coverage verification visits",

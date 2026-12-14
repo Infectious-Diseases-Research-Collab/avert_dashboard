@@ -939,14 +939,32 @@ export function fmtLongDate(iso: string, locale?: string): string {
   return d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps) {
+/** Which clinic diagnostic the Microscopy tab is restricted to. `diagnostic`
+ *  is the test the clinic diagnosed with (1 = RDT, 0 = microscopy); `result`
+ *  is that test's outcome, so every "test+" figure follows this choice. */
+type DiagnosticMode = "overall" | "rdt" | "microscopy";
+const DIAGNOSTIC_MODES: DiagnosticMode[] = ["overall", "rdt", "microscopy"];
+
+export function MicroscopySection({ enrollees: all, microscopyThrough }: SectionProps) {
   const t = useTranslations();
   const locale = useLocale();
+  const [mode, setMode] = useState<DiagnosticMode>("overall");
+  // Children with no diagnostic recorded only count in Overall.
+  const enrollees = useMemo(
+    () =>
+      mode === "overall"
+        ? all
+        : all.filter((e) => e.diagnostic === (mode === "rdt" ? 1 : 0)),
+    [all, mode],
+  );
   const c = useMemo(() => concordance(enrollees), [enrollees]);
+  const cAll = useMemo(() => concordance(all), [all]);
   const coverage = useMemo(() => microscopyCoverage(enrollees), [enrollees]);
   const pv = useMemo(() => predictiveValuesOverTime(enrollees), [enrollees]);
   const density = useMemo(() => parasiteDensityByRdt(enrollees), [enrollees]);
   const progress = useMemo(() => microscopyProgressByWeek(enrollees), [enrollees]);
+  const testPos = t(`microscopy.testPos.${mode}`);
+  const testNeg = t(`microscopy.testNeg.${mode}`);
 
   // Shade enrollment after the complete-through date: readings there are
   // partial, which is why the other microscopy figures stop at it.
@@ -982,9 +1000,45 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
     </Card>
   );
 
+  const header = (
+    <>
+      {microscopyThrough && (
+        <p className="muted text-sm italic">
+          {t("microscopy.throughNote", { date: fmtLongDate(microscopyThrough, locale) })}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="muted text-sm font-medium">{t("microscopy.diagnosticLabel")}</span>
+        <div className="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-sm">
+          {DIAGNOSTIC_MODES.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`px-3 py-1.5 ${
+                mode === m ? "bg-[var(--primary)] text-[var(--primary-fg)]" : "hover:bg-[var(--surface-2)]"
+              }`}
+            >
+              {t(`microscopy.diagnosticMode.${m}`)}
+            </button>
+          ))}
+        </div>
+        {mode !== "overall" && cAll.hasData && (
+          <span className="muted text-sm">
+            {t("microscopy.diagnosticCount", {
+              n: c.tp + c.fp + c.fn + c.tn,
+              total: cAll.tp + cAll.fp + cAll.fn + cAll.tn,
+              test: t(`microscopy.diagnosticBy.${mode}`),
+            })}
+          </span>
+        )}
+      </div>
+    </>
+  );
+
   if (!c.hasData) {
     return (
       <div className="space-y-5">
+        {header}
         <Card>
           <SectionTitle title={t("microscopy.title")} />
           <EmptyState title={t("microscopy.noData")} hint={t("microscopy.noDataHint")} />
@@ -996,24 +1050,20 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
 
   return (
     <div className="space-y-5">
-      {microscopyThrough && (
-        <p className="muted text-sm italic">
-          {t("microscopy.throughNote", { date: fmtLongDate(microscopyThrough, locale) })}
-        </p>
-      )}
+      {header}
       <div className="grid sm:grid-cols-3 gap-4">
         <StatCard
           label={t("microscopy.coverage")}
           value={fmtPct(coverage.pct)}
           sub={t("microscopy.coverageSub", { n: coverage.withResult, total: coverage.eligible })}
         />
-        <StatCard label={t("tables.ppv")} value={fmtPct(c.ppv)} sub={t("microscopy.ppvSub")} />
-        <StatCard label={t("tables.npv")} value={fmtPct(c.npv)} sub={t("microscopy.npvSub")} />
+        <StatCard label={t("tables.ppv")} value={fmtPct(c.ppv)} sub={t("microscopy.ppvSubTest", { test: testPos })} />
+        <StatCard label={t("tables.npv")} value={fmtPct(c.npv)} sub={t("microscopy.npvSubTest", { test: testNeg })} />
       </div>
       {progressCard}
       <div className="grid lg:grid-cols-2 gap-5">
         <Card>
-          <SectionTitle title={t("tables.crosstab")} />
+          <SectionTitle title={t(`microscopy.crosstab.${mode}`)} />
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -1032,7 +1082,7 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
               </thead>
               <tbody>
                 <tr>
-                  <td className="px-3 py-2 border-b border-[var(--border)]">RDT+</td>
+                  <td className="px-3 py-2 border-b border-[var(--border)]">{testPos}</td>
                   <td className="px-3 py-2 border-b border-[var(--border)] text-right tabular-nums">{c.tp}</td>
                   <td className="px-3 py-2 border-b border-[var(--border)] text-right tabular-nums">{c.fp}</td>
                   <td className="px-3 py-2 border-b border-[var(--border)] text-right tabular-nums">
@@ -1040,7 +1090,7 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3 py-2 border-b border-[var(--border)]">RDT−</td>
+                  <td className="px-3 py-2 border-b border-[var(--border)]">{testNeg}</td>
                   <td className="px-3 py-2 border-b border-[var(--border)] text-right tabular-nums">{c.fn}</td>
                   <td className="px-3 py-2 border-b border-[var(--border)] text-right tabular-nums">{c.tn}</td>
                   <td className="px-3 py-2 border-b border-[var(--border)] text-right tabular-nums">
@@ -1065,7 +1115,7 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
       <div className="grid lg:grid-cols-2 gap-5">
         <Card>
           <SectionTitle
-            title={t("charts.predictiveValuesOverTime")}
+            title={t(`microscopy.pvTitle.${mode}`)}
             subtitle={t("charts.predictiveValuesSub")}
           />
           <MultiLine
@@ -1080,18 +1130,18 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
             tooltipValue={(v, key, row) =>
               v == null
                 ? "—"
-                : `${v}% (n=${key === "PPV" ? row.rdtPos : row.rdtNeg} ${key === "PPV" ? "RDT+" : "RDT−"})`
+                : `${v}% (n=${key === "PPV" ? row.rdtPos : row.rdtNeg} ${key === "PPV" ? testPos : testNeg})`
             }
           />
         </Card>
         <Card>
-          <SectionTitle title={t("charts.parasiteDensity")} subtitle={t("charts.parasiteDensitySub")} />
+          <SectionTitle title={t(`microscopy.densityTitle.${mode}`)} subtitle={t("charts.parasiteDensitySub")} />
           <MultiBar
             data={density as unknown as Record<string, unknown>[]}
             xKey="label"
             series={[
-              { key: "RDT+", name: t("charts.rdtPositive"), color: PALETTE.pos },
-              { key: "RDT-", name: t("charts.rdtNegative"), color: PALETTE.neg },
+              { key: "RDT+", name: testPos, color: PALETTE.pos },
+              { key: "RDT-", name: testNeg, color: PALETTE.neg },
             ]}
           />
         </Card>

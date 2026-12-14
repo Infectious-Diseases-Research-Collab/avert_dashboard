@@ -45,6 +45,9 @@ export interface Enrollee {
   gender: number | null;
   sex: number | null;
   result: number | null;
+  /** Malaria test the clinic diagnosed with, whose outcome is `result`:
+   *  1 = RDT, 0 = microscopy. */
+  diagnostic: number | null;
   vx_card: number | null;
   need_vac_cov: number | null;
   vx_any: number | null;
