@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -92,6 +92,7 @@ export function DashboardShell({
   microscopyThrough: Partial<Record<Country, string>>;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   const canSwitchCountry = profile.country_access === "BOTH";
   const supabase = useMemo(() => createClient(), []);
 
@@ -319,7 +320,7 @@ export function DashboardShell({
               (see page.tsx); say so wherever microscopy defines cases. */}
           {testType === "microscopy" && microscopyThrough[country] && (
             <div className="self-end pb-2 muted text-xs italic">
-              {t("filters.microscopyThrough", { date: fmtLongDate(microscopyThrough[country]!) })}
+              {t("filters.microscopyThrough", { date: fmtLongDate(microscopyThrough[country]!, locale) })}
             </div>
           )}
           <div className="ml-auto self-end muted text-xs">

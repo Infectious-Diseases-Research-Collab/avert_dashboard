@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Card, CollapsibleCard, SectionTitle, StatCard, EmptyState, fmtPct } from "@/components/ui";
 import {
   MultiLine,
@@ -42,6 +42,7 @@ import {
   timeBetweenDoses,
   concordance,
   microscopyCoverage,
+  microscopyProgressByWeek,
   predictiveValuesOverTime,
   parasiteDensityByRdt,
   verificationSummary,
@@ -930,25 +931,66 @@ export function VaccineCoverageSection({ enrollees, country }: SectionProps) {
 
 // ---------------------------------------------------------------------------
 
-export function fmtLongDate(iso: string): string {
+/** Long date ("25 September 2026" / "25 septembre 2026") in the dashboard's
+ *  language; pass next-intl's useLocale(). */
+export function fmtLongDate(iso: string, locale?: string): string {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps) {
   const t = useTranslations();
+  const locale = useLocale();
   const c = useMemo(() => concordance(enrollees), [enrollees]);
   const coverage = useMemo(() => microscopyCoverage(enrollees), [enrollees]);
   const pv = useMemo(() => predictiveValuesOverTime(enrollees), [enrollees]);
   const density = useMemo(() => parasiteDensityByRdt(enrollees), [enrollees]);
+  const progress = useMemo(() => microscopyProgressByWeek(enrollees), [enrollees]);
+
+  // Shade enrollment after the complete-through date: readings there are
+  // partial, which is why the other microscopy figures stop at it.
+  const progressBands = useMemo(() => {
+    if (!microscopyThrough || progress.length === 0) return [];
+    const day = (iso: string, n: number) => {
+      const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+    const start = day(microscopyThrough, 1);
+    const end = day(progress[progress.length - 1].week, 6);
+    return start <= end ? [{ label: t("charts.microscopyProgressBand"), start, end }] : [];
+  }, [microscopyThrough, progress, t]);
+
+  const progressCard = progress.length > 0 && (
+    <Card>
+      <SectionTitle title={t("charts.microscopyProgress")} subtitle={t("charts.microscopyProgressSub")} />
+      <MultiBar
+        data={progress}
+        xKey="week"
+        dateX
+        stacked
+        bands={progressBands}
+        series={[
+          { key: "read", name: t("charts.smearRead"), color: PALETTE.primary },
+          { key: "notRead", name: t("charts.smearNotRead"), color: PALETTE.grey },
+        ]}
+        tooltipValue={(v, key, row) =>
+          key === "read" ? `${v} (${row.pct}%)` : String(v)
+        }
+      />
+    </Card>
+  );
 
   if (!c.hasData) {
     return (
-      <Card>
-        <SectionTitle title={t("microscopy.title")} />
-        <EmptyState title={t("microscopy.noData")} hint={t("microscopy.noDataHint")} />
-      </Card>
+      <div className="space-y-5">
+        <Card>
+          <SectionTitle title={t("microscopy.title")} />
+          <EmptyState title={t("microscopy.noData")} hint={t("microscopy.noDataHint")} />
+        </Card>
+        {progressCard}
+      </div>
     );
   }
 
@@ -956,7 +998,7 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
     <div className="space-y-5">
       {microscopyThrough && (
         <p className="muted text-sm italic">
-          {t("microscopy.throughNote", { date: fmtLongDate(microscopyThrough) })}
+          {t("microscopy.throughNote", { date: fmtLongDate(microscopyThrough, locale) })}
         </p>
       )}
       <div className="grid sm:grid-cols-3 gap-4">
@@ -968,6 +1010,7 @@ export function MicroscopySection({ enrollees, microscopyThrough }: SectionProps
         <StatCard label={t("tables.ppv")} value={fmtPct(c.ppv)} sub={t("microscopy.ppvSub")} />
         <StatCard label={t("tables.npv")} value={fmtPct(c.npv)} sub={t("microscopy.npvSub")} />
       </div>
+      {progressCard}
       <div className="grid lg:grid-cols-2 gap-5">
         <Card>
           <SectionTitle title={t("tables.crosstab")} />

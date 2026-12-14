@@ -1152,6 +1152,40 @@ export function microscopyCoverage(screened: Enrollee[]): MicroscopyCoverage {
   };
 }
 
+export interface MicroscopyProgressPoint {
+  week: string;
+  /** Enrolled that week with a smear result (any reading, cutoff ignored). */
+  read: number;
+  /** Enrolled that week the lab has no result for yet. */
+  notRead: number;
+  /** read as a % of everyone enrolled that week. */
+  pct: number;
+}
+
+/** Enrolled participants per enrollment week, split by whether the lab has a
+ *  smear result for them -- the week-by-week view of microscopyCoverage(), so
+ *  like it this counts readings past the complete-through date. Every week in
+ *  the range is listed, so a week with no enrollment shows as an empty bar. */
+export function microscopyProgressByWeek(screened: Enrollee[]): MicroscopyProgressPoint[] {
+  const enrolled = screened.filter(isEnrolled);
+  const dates = enrolled.map((e) => parseDate(e.startdate)).filter((d): d is Date => d !== null);
+  const per = new Map<string, { read: number; notRead: number }>();
+  for (const b of bucketKeysInRange(dates, "week")) per.set(b, { read: 0, notRead: 0 });
+  for (const e of enrolled) {
+    const key = weekStart(e.startdate);
+    const row = key ? per.get(key) : undefined;
+    if (!row) continue;
+    if (e.mic_read) row.read += 1;
+    else row.notRead += 1;
+  }
+  return [...per.entries()].map(([week, r]) => ({
+    week,
+    read: r.read,
+    notRead: r.notRead,
+    pct: r.read + r.notRead ? Math.round((r.read / (r.read + r.notRead)) * 1000) / 10 : 0,
+  }));
+}
+
 export interface PredictiveValuePoint {
   week: string;
   /** % of RDT+ that are microscopy+ (null when no RDT+ that week). */

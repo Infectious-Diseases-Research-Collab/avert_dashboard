@@ -131,7 +131,12 @@
     "perDay": "jour",
     "perWeek": "semaine",
     "dailyTrendsSubSite": "Inclusions par période",
-    "cumulativeTrendsSubSite": "Totaux cumulés depuis la première inclusion"
+    "cumulativeTrendsSubSite": "Totaux cumulés depuis la première inclusion",
+    "microscopyProgress": "Avancement de la lecture des lames par semaine d'inclusion",
+    "microscopyProgressSub": "Participants inclus, selon que le laboratoire a déjà un résultat de frottis",
+    "microscopyProgressBand": "Pas encore complet",
+    "smearRead": "Résultat de frottis",
+    "smearNotRead": "Pas encore de résultat"
   },
   "tables": {
     "demographics": "Résumé démographique",

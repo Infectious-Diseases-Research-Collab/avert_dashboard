@@ -15,6 +15,7 @@ import {
   useXAxisScale,
   usePlotArea,
 } from "recharts";
+import { useLocale } from "next-intl";
 import type { DateBand } from "@/lib/metrics";
 
 // Series colors, checked with a perceptual-distance validator rather than by
@@ -65,10 +66,12 @@ function tooltipStyle() {
   } as const;
 }
 
-export function fmtWeek(s: string) {
+/** Short date for chart axes and tooltips, in the dashboard's language
+ *  (`locale` from next-intl's useLocale(); the browser's language otherwise). */
+export function fmtWeek(s: string, locale?: string) {
   const d = new Date(s);
   if (isNaN(d.getTime())) return s;
-  return d.toLocaleDateString(undefined, { day: "2-digit", month: "short", timeZone: "UTC" });
+  return d.toLocaleDateString(locale, { day: "2-digit", month: "short", timeZone: "UTC" });
 }
 
 export interface Series {
@@ -212,13 +215,14 @@ export function MiniBar<T extends object>({
   /** Date periods to shade (unlabelled at this size). */
   bands?: DateBand[];
 }) {
+  const locale = useLocale();
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 2, right: 2, left: 2, bottom: 0 }}>
         <XAxis dataKey={xKey} hide />
         <YAxis hide domain={[0, domainMax]} />
         {bands.length > 0 && <DateBands keys={bandKeys(data, xKey)} bands={bands} labels={false} />}
-        <Tooltip {...tooltipStyle()} labelFormatter={(v) => fmtWeek(String(v))} />
+        <Tooltip {...tooltipStyle()} labelFormatter={(v) => fmtWeek(String(v), locale)} />
         {series.map((s, i) => (
           <Bar
             key={s.key}
@@ -256,13 +260,14 @@ export function MiniLine<T extends object>({
   /** Date periods to shade (unlabelled at this size). */
   bands?: DateBand[];
 }) {
+  const locale = useLocale();
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 2, right: 2, left: 2, bottom: 0 }}>
         <XAxis dataKey={xKey} hide />
         <YAxis hide domain={[0, percent ? 100 : domainMax]} />
         {bands.length > 0 && <DateBands keys={bandKeys(data, xKey)} bands={bands} labels={false} />}
-        <Tooltip {...tooltipStyle()} labelFormatter={(v) => fmtWeek(String(v))} />
+        <Tooltip {...tooltipStyle()} labelFormatter={(v) => fmtWeek(String(v), locale)} />
         {series.map((s) => (
           <Line
             key={s.key}
@@ -304,6 +309,7 @@ export function MultiLine<T extends object>({
   /** Custom tooltip text per series value, given that point's data row. */
   tooltipValue?: (value: unknown, seriesKey: string, row: T) => string;
 }) {
+  const locale = useLocale();
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
@@ -312,7 +318,7 @@ export function MultiLine<T extends object>({
         <XAxis
           dataKey={xKey}
           tick={AXIS}
-          tickFormatter={dateX ? (v) => fmtWeek(String(v)) : undefined}
+          tickFormatter={dateX ? (v) => fmtWeek(String(v), locale) : undefined}
           minTickGap={20}
         />
         <YAxis
@@ -324,7 +330,7 @@ export function MultiLine<T extends object>({
         />
         <Tooltip
           {...tooltipStyle()}
-          labelFormatter={dateX ? (v) => fmtWeek(String(v)) : undefined}
+          labelFormatter={dateX ? (v) => fmtWeek(String(v), locale) : undefined}
           formatter={
             tooltipValue
               ? (value, _name, item) =>
@@ -363,6 +369,7 @@ export function MultiBar<T extends object>({
   percent = false,
   legend,
   bands = [],
+  tooltipValue,
 }: {
   data: T[];
   xKey: string;
@@ -380,7 +387,10 @@ export function MultiBar<T extends object>({
   legend?: boolean;
   /** Labelled date periods to shade behind the bars. */
   bands?: DateBand[];
+  /** Custom tooltip text per series value, given that bar's data row. */
+  tooltipValue?: (value: unknown, seriesKey: string, row: T) => string;
 }) {
+  const locale = useLocale();
   const showLegend = legend ?? series.length > 1;
   return (
     <ResponsiveContainer width="100%" height={height}>
@@ -397,7 +407,7 @@ export function MultiBar<T extends object>({
           angle={angledX ? -35 : 0}
           textAnchor={angledX ? "end" : "middle"}
           height={angledX ? 60 : 30}
-          tickFormatter={dateX ? (v) => fmtWeek(String(v)) : undefined}
+          tickFormatter={dateX ? (v) => fmtWeek(String(v), locale) : undefined}
         />
         <YAxis
           tick={AXIS}
@@ -406,7 +416,16 @@ export function MultiBar<T extends object>({
           allowDecimals={false}
           width={44}
         />
-        <Tooltip {...tooltipStyle()} labelFormatter={dateX ? (v) => fmtWeek(String(v)) : undefined} />
+        <Tooltip
+          {...tooltipStyle()}
+          labelFormatter={dateX ? (v) => fmtWeek(String(v), locale) : undefined}
+          formatter={
+            tooltipValue
+              ? (value, _name, item) =>
+                  tooltipValue(value, String(item.dataKey ?? ""), item.payload as T)
+              : undefined
+          }
+        />
         {showLegend && <Legend wrapperStyle={{ fontSize: 12 }} />}
         {refLines.map((r) => (
           <ReferenceLine

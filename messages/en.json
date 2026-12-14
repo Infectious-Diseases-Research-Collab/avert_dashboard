@@ -131,7 +131,12 @@
     "perDay": "day",
     "perWeek": "week",
     "dailyTrendsSubSite": "Enrollment per period",
-    "cumulativeTrendsSubSite": "Running totals since the first enrollment"
+    "cumulativeTrendsSubSite": "Running totals since the first enrollment",
+    "microscopyProgress": "Smear reading progress by enrollment week",
+    "microscopyProgressSub": "Enrolled participants, by whether the lab has a smear result yet",
+    "microscopyProgressBand": "Not yet complete",
+    "smearRead": "Smear result",
+    "smearNotRead": "No result yet"
   },
   "tables": {
     "demographics": "Demographics summary",
