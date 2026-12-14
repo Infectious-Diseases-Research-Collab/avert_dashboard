@@ -32,6 +32,7 @@
     "caseDefinition": "Définir cas/témoins par",
     "rdt": "Résultat TDR",
     "microscopy": "Résultat microscopie",
+    "microscopyThrough": "Microscopie : participants inclus jusqu'au {date}",
     "reset": "Réinitialiser"
   },
   "kpi": {

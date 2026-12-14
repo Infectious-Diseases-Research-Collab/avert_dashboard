@@ -32,6 +32,7 @@
     "caseDefinition": "Define cases/controls by",
     "rdt": "RDT result",
     "microscopy": "Microscopy result",
+    "microscopyThrough": "Microscopy: participants enrolled through {date}",
     "reset": "Reset filters"
   },
   "kpi": {

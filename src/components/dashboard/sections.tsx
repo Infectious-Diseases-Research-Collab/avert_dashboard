@@ -930,7 +930,7 @@ export function VaccineCoverageSection({ enrollees, country }: SectionProps) {
 
 // ---------------------------------------------------------------------------
 
-function fmtLongDate(iso: string): string {
+export function fmtLongDate(iso: string): string {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

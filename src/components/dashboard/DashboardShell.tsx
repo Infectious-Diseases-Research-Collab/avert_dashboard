@@ -11,6 +11,7 @@ import {
   VerificationSection,
   DataQualitySection,
   DownloadSection,
+  fmtLongDate,
 } from "@/components/dashboard/sections";
 import { AdminSection } from "@/components/dashboard/AdminSection";
 import type { TestType } from "@/lib/metrics";
@@ -314,6 +315,13 @@ export function DashboardShell({
               <option value="microscopy">{t("filters.microscopy")}</option>
             </select>
           </Field>
+          {/* Microscopy figures stop at the lab's complete-through date
+              (see page.tsx); say so wherever microscopy defines cases. */}
+          {testType === "microscopy" && microscopyThrough[country] && (
+            <div className="self-end pb-2 muted text-xs italic">
+              {t("filters.microscopyThrough", { date: fmtLongDate(microscopyThrough[country]!) })}
+            </div>
+          )}
           <div className="ml-auto self-end muted text-xs">
             {t("app.lastDataPull")}:{" "}
             <span className="font-medium text-[var(--text)]">
